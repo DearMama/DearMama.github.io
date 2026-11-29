@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jeffery Adamtey - Full Stack Developer & Designer Portfolio">
     <title>Jeffery Adamtey | Full-Stack Engineer | Cybersecurity Specialist</title>
-    <link rel="stylesheet" href="css/styles.css?v=9">
+    <link rel="stylesheet" href="css/styles.css?v=11">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 </head>
 
@@ -17,17 +17,19 @@
     <header id="header">
         <nav class="nav-container">
             <a href="#home" class="monogram" aria-label="Back to top">J.A<span>.</span></a>
-            <ul class="nav-menu">
-                <li><a href="#about" class="nav-link"><span class="nl-num">01</span>About</a></li>
-                <li><a href="#projects" class="nav-link"><span class="nl-num">02</span>Work</a></li>
-                <li><a href="#contact" class="nav-link"><span class="nl-num">03</span>Contact</a></li>
-                <li><a href="#resume" class="nav-link btn-resume">Resume</a></li>
-            </ul>
-            <button class="hamburger" type="button" aria-label="Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <div class="nav-actions">
+                <ul class="nav-menu">
+                    <li><a href="#about" class="nav-link"><span class="nl-num">01</span><span class="nav-label">About</span></a></li>
+                    <li><a href="#projects" class="nav-link"><span class="nl-num">02</span><span class="nav-label">Work</span></a></li>
+                    <li><a href="#contact" class="nav-link"><span class="nl-num">03</span><span class="nav-label">Contact</span></a></li>
+                    <li><a href="#resume" class="nav-link btn-resume"><span class="nav-label">Resume</span></a></li>
+                </ul>
+                <button class="hamburger" type="button" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </nav>
     </header>
 
@@ -311,8 +313,29 @@
         </div>
     </footer>
 
+    <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-switcher-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu">
+            <span class="lang-code">EN</span>
+            <span class="lang-name">Translate</span>
+            <span class="lang-caret" aria-hidden="true"></span>
+        </button>
+        <ul class="lang-switcher-menu" id="langMenu" role="listbox" hidden>
+            <li role="none"><button type="button" role="option" data-lang="en" aria-selected="true">English</button></li>
+            <li role="none"><button type="button" role="option" data-lang="es">Español</button></li>
+            <li role="none"><button type="button" role="option" data-lang="fr">Français</button></li>
+            <li role="none"><button type="button" role="option" data-lang="pt">Português</button></li>
+            <li role="none"><button type="button" role="option" data-lang="de">Deutsch</button></li>
+            <li role="none"><button type="button" role="option" data-lang="zh-CN">中文</button></li>
+            <li role="none"><button type="button" role="option" data-lang="ja">日本語</button></li>
+            <li role="none"><button type="button" role="option" data-lang="ko">한국어</button></li>
+            <li role="none"><button type="button" role="option" data-lang="ar">العربية</button></li>
+            <li role="none"><button type="button" role="option" data-lang="hi">हिन्दी</button></li>
+        </ul>
+    </div>
+
     <script src="js/content-loader.js"></script>
-    <script src="js/language-cycle.js?v=8"></script>
+    <script src="js/translate.js?v=4"></script>
+    <script src="js/language-cycle.js?v=10"></script>
     <script src="js/pdf-generator.js?v=4"></script>
     <script src="js/main.js"></script>
 </body>
