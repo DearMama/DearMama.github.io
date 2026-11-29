@@ -24,6 +24,7 @@
     ].join(',');
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let typingGeneration = 0;
     let observer = null;
     let started = false;
     let contentReady = false;
@@ -57,22 +58,61 @@
             .map((item) => item.el);
     }
 
-    async function type(el) {
-        const full = el.textContent;
-        if (!full || !full.trim()) return;
+    function englishPage() {
+        return !window.__siteLang || window.__siteLang === 'en';
+    }
 
-        const lockedHeight = el.getBoundingClientRect().height;
-        el.style.minHeight = lockedHeight + 'px';
-        el.classList.add('is-typing');
-        el.setAttribute('aria-label', full);
-        el.setAttribute('aria-busy', 'true');
-        el.textContent = '';
+    let followObserver = null;
 
-        await new Promise((resolve) => {
+    window.__stopTyping = function () {
+        typingGeneration += 1;
+        if (followObserver) {
+            followObserver.disconnect();
+            followObserver = null;
+        }
+    };
+
+    function typeText(el, full, generation) {
+        return new Promise((resolve) => {
+            if (generation !== typingGeneration) {
+                resolve();
+                return;
+            }
+            if (!full || !String(full).trim()) {
+                el.textContent = full || '';
+                resolve();
+                return;
+            }
+
+            const lockedHeight = el.getBoundingClientRect().height;
+            if (lockedHeight) el.style.minHeight = lockedHeight + 'px';
+            el.classList.add('is-typing');
+            el.setAttribute('aria-label', full);
+            el.setAttribute('aria-busy', 'true');
+            el.textContent = '';
+
             let index = 0;
             let nextAt = 0;
 
+            function finish() {
+                if (generation !== typingGeneration) {
+                    resolve();
+                    return;
+                }
+                el.classList.remove('is-typing');
+                el.style.minHeight = '';
+                el.removeAttribute('aria-busy');
+                el.removeAttribute('aria-label');
+                resolve();
+            }
+
             function frame(now) {
+                if (generation !== typingGeneration) {
+                    el.classList.remove('is-typing');
+                    resolve();
+                    return;
+                }
+
                 if (nextAt && now < nextAt) {
                     requestAnimationFrame(frame);
                     return;
@@ -82,7 +122,7 @@
                 el.textContent = full.slice(0, index);
 
                 if (index >= full.length) {
-                    resolve();
+                    setTimeout(finish, 320);
                     return;
                 }
 
@@ -92,12 +132,77 @@
 
             requestAnimationFrame(frame);
         });
+    }
 
-        await wait(320);
-        el.classList.remove('is-typing');
-        el.style.minHeight = '';
-        el.removeAttribute('aria-busy');
-        el.removeAttribute('aria-label');
+    function inView(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+    }
+
+    function orderJobs(list) {
+        const map = new Map(list.map((job) => [job.el, job]));
+        return readingOrder(list.map((job) => job.el)).map((el) => map.get(el));
+    }
+
+    window.__typeSequence = function (jobs) {
+        window.__stopTyping();
+        const generation = typingGeneration;
+        const pending = jobs.filter((job) => job.el && job.el.isConnected && job.el.textContent !== job.text);
+        if (!pending.length) return;
+
+        if (reducedMotion) {
+            pending.forEach((job) => {
+                job.el.textContent = job.text;
+            });
+            return;
+        }
+
+        const visible = [];
+        const later = [];
+        pending.forEach((job) => {
+            if (inView(job.el)) visible.push(job);
+            else later.push(job);
+        });
+
+        orderJobs(visible).forEach((job, index) => {
+            setTimeout(() => {
+                if (generation !== typingGeneration) return;
+                typeText(job.el, job.text, generation);
+            }, index * STAGGER);
+        });
+
+        if (!later.length) return;
+
+        const queued = [];
+        let timer = null;
+        followObserver = new IntersectionObserver((entries) => {
+            if (generation !== typingGeneration) return;
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                followObserver.unobserve(entry.target);
+                const job = later.find((item) => item.el === entry.target);
+                if (job) queued.push(job);
+            });
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const batch = queued.splice(0);
+                orderJobs(batch).forEach((job, index) => {
+                    setTimeout(() => {
+                        if (generation !== typingGeneration) return;
+                        typeText(job.el, job.text, generation);
+                    }, index * STAGGER);
+                });
+            }, 60);
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.2 });
+
+        later.forEach((job) => followObserver.observe(job.el));
+    };
+
+    async function type(el) {
+        if (!englishPage()) return;
+        const full = el.textContent;
+        if (!full || !full.trim()) return;
+        await typeText(el, full, typingGeneration);
     }
 
     function runBatch(elements) {
@@ -109,7 +214,7 @@
     }
 
     function scan() {
-        if (reducedMotion) return;
+        if (reducedMotion || !englishPage()) return;
         if (observer) observer.disconnect();
 
         const pending = [...document.querySelectorAll(SELECTOR)].filter((el) => {
